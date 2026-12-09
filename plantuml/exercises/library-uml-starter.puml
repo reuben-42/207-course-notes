@@ -20,6 +20,14 @@ hide empty members
 ' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
 '  is the convention used in these notes.)
 
+class Library {
+  - catalogue : List<Item>
+  - members : List<Member>
+  + logIn(memberNumber : String) : Member
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
 abstract class Item {
   - title : String
   - catalogueNumber : String
@@ -27,19 +35,73 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
+' Only borrowable items have borrow/hold operations,
+' so a reference-only item simply has no way to be borrowed
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - borrower : Member
+  - holds : List<Hold>
+  # BorrowableItem(title : String, catalogueNumber : String, loanPeriodDays : int)
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + placeHold(member : Member) : Hold
+}
+
 ' TODO: add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
+
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
 
 ' TODO: reference-only items cannot be borrowed at all. Decide how to say that
 '       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
 '       only some items realize?
+class ReferenceItem {
+  + ReferenceItem(title : String, catalogueNumber : String)
+}
 
 ' TODO: add Member and Librarian. What do they have in common? Add the common
 '       supertype if you think one is warranted.
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + getMemberNumber() : String
+  + getLateFee() : double
+  + clearLateFee() : void
+}
+
+class Librarian {
+  + addItem(library : Library, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
 
 ' TODO: add whatever represents a hold, and connect it to the classes that need
 '       to know about it.
+class Hold {
+  - member : Member
+  - placedOn : LocalDate
+  + getMember() : Member
+}
+
 
 ' TODO: add the arrows between all of your types.
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+Library o--> "*" Item : catalogue
+Library o--> "*" Member
+BorrowableItem --> "0..1" Member : borrower
+BorrowableItem --> "*" Hold : holds
+Hold --> "1" Member
+
+Librarian ..> Library : adds items
+Librarian ..> Member : waives late fee
 
 @enduml
