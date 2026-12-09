@@ -4,7 +4,7 @@ public class Rectangle {
   private double height;
 
   /**
-   * Creates a Rectangle object with width {@code w} and height {code h}.
+   * Creates a Rectangle object with width {@code w} and height {@code h}.
    *
    * @param w the width of the Rectangle
    * @param h the height of the Rectangle

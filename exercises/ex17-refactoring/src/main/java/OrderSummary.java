@@ -88,7 +88,8 @@ public class OrderSummary {
     //      formatting the report. Pull it out into its own well-named method
     //      (and the per-item line into a second one).
 
-    return buildReport(customer, itemNames, itemPrices, premiumCount, subtotal, discount, tax, total);
+    return buildReport(customer, itemNames, itemPrices, premiumCount, subtotal,
+            discount, tax, total);
   }
 
   /**
@@ -134,12 +135,27 @@ public class OrderSummary {
     return 0.0;
   }
 
-  private static String buildReport(String customer, String[] itemNames, double[] itemPrices, int premiumCount, double subtotal, double discount, double tax, double total) {
+  /**
+   * Formats the full report from the order's items and the computed amounts.
+   *
+   * @param customer the customer's name
+   * @param itemNames the name of each item
+   * @param itemPrices the price of each item
+   * @param premiumCount the number of premium items
+   * @param subtotal the order's subtotal
+   * @param discount the discount amount
+   * @param tax the tax amount
+   * @param total the final total
+   * @return the formatted report
+   */
+  private static String buildReport(String customer, String[] itemNames, double[] itemPrices,
+                                    int premiumCount, double subtotal, double discount,
+                                    double tax, double total) {
     StringBuilder report = new StringBuilder();
     report.append("Order summary for ").append(customer).append("\n");
     report.append("----------------------\n");
     for (int i = 0; i < itemNames.length; i++) {
-      report.append(String.format(Locale.US, "%s: $%.2f\n", itemNames[i], itemPrices[i]));
+      report.append(formatItemLine(itemNames[i], itemPrices[i]));
     }
     report.append(String.format(Locale.US, "Items: %d\n", itemNames.length));
     report.append(String.format(Locale.US, "Premium items: %d\n", premiumCount));
@@ -148,5 +164,16 @@ public class OrderSummary {
     report.append(String.format(Locale.US, "Tax: $%.2f\n", tax));
     report.append(String.format(Locale.US, "Total: $%.2f", total));
     return report.toString();
+  }
+
+  /**
+   * Formats one item as a report line, e.g. {@code "Widget: $10.00\n"}.
+   *
+   * @param name the item's name
+   * @param price the item's price
+   * @return the formatted line, ending in a newline
+   */
+  private static String formatItemLine(String name, double price) {
+    return String.format(Locale.US, "%s: $%.2f\n", name, price);
   }
 }
