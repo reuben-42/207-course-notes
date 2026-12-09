@@ -6,7 +6,7 @@
  *
  * Relevant reading: 1.4. Strings and 1.4.4. StringBuilder.
  */
-public class FirstLetters {
+public class  FirstLetters {
 
     public static void main(String[] args) {
         String phrase = "Idol Long Oolong Vertical Europe University Toyota";
@@ -25,14 +25,13 @@ public class FirstLetters {
      * @return the first character of each word, concatenated
      */
     public static String firstLetters(String words) {
-        // TODO: complete
-        String str = "";
-        str += words.charAt(0);
-        for (int i = 0; i < words.length(); i++) {
-            if (words.charAt(i) == ' ') {
-                str += words.charAt(i + 1);
+        StringBuilder result = new StringBuilder();
+        result.append(words.charAt(0));
+        for (int i = 1; i < words.length(); i++) {
+            if (words.charAt(i - 1) == ' ') {
+                result.append(words.charAt(i));
             }
         }
-        return str;
+        return result.toString();
     }
 }
