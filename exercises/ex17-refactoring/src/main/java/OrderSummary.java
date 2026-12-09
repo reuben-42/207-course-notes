@@ -43,6 +43,18 @@ import java.util.Locale;
  */
 public class OrderSummary {
 
+  /** An order whose subtotal is more than this amount gets a discount. */
+  private static final double DISCOUNT_THRESHOLD = 200.0;
+
+  /** Fraction of the subtotal taken off when the order qualifies for a discount. */
+  private static final double DISCOUNT_RATE = 0.10;
+
+  /** Sales tax rate, charged on the subtotal after the discount. */
+  private static final double TAX_RATE = 0.13;
+
+  /** An item costing at least this much counts as a premium item. */
+  private static final double PREMIUM_PRICE = 100.0;
+
   /**
    * Builds a human-readable, multi-line summary of an order.
    *
@@ -58,31 +70,71 @@ public class OrderSummary {
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
     // TODO (Slide Statements, 13.6): these three declarations are a long way from
     //      the code that first uses them. Slide each one down to its first use.
-    double subtotal = 0.0;
-    int premiumCount = 0;
-    double discount = 0.0;
+    double subtotal = calculateSubtotal(itemPrices);
+    double discount = calculateDiscount(subtotal);
+    double taxable = subtotal - discount;
+    double tax = taxable * TAX_RATE;
+    double total = taxable + tax;
 
     // TODO (Split Loop, 13.5): this single loop does two unrelated jobs —
     //      accumulating the subtotal and counting premium items. Split it into
     //      two loops, then consider Extract Method (13.2) on each one.
-    for (int i = 0; i < itemPrices.length; i++) {
-      subtotal += itemPrices[i];
-      if (itemPrices[i] >= 100.0) {
-        premiumCount++;
-      }
-    }
+
+    int premiumCount = countPremiumItems(itemPrices);
 
     // TODO: replace the magic numbers below with named constants.
-    if (subtotal > 200.0) {
-      discount = subtotal * 0.10;
-    }
-    double taxable = subtotal - discount;
-    double tax = taxable * 0.13;
-    double total = taxable + tax;
 
     // TODO (Extract Method, 13.2): everything from here down is one job —
     //      formatting the report. Pull it out into its own well-named method
     //      (and the per-item line into a second one).
+
+    return buildReport(customer, itemNames, itemPrices, premiumCount, subtotal, discount, tax, total);
+  }
+
+  /**
+   * Adds up the prices of all the items.
+   *
+   * @param itemPrices the price of each item
+   * @return the sum of the prices
+   */
+  private static double calculateSubtotal(double[] itemPrices) {
+    double subtotal = 0.0;
+    for (double price : itemPrices) {
+      subtotal += price;
+    }
+    return subtotal;
+  }
+
+  /**
+   * Counts the items priced at or above {@link #PREMIUM_PRICE}.
+   *
+   * @param itemPrices the price of each item
+   * @return the number of premium items
+   */
+  private static int countPremiumItems(double[] itemPrices) {
+    int premiumCount = 0;
+    for (double price : itemPrices) {
+      if (price >= PREMIUM_PRICE) {
+        premiumCount++;
+      }
+    }
+    return premiumCount;
+  }
+
+  /**
+   * Works out the discount for an order with the given subtotal.
+   *
+   * @param subtotal the order's subtotal
+   * @return the discount amount, or 0 if the subtotal is not above the threshold
+   */
+  private static double calculateDiscount(double subtotal) {
+    if (subtotal > DISCOUNT_THRESHOLD) {
+      return subtotal * DISCOUNT_RATE;
+    }
+    return 0.0;
+  }
+
+  private static String buildReport(String customer, String[] itemNames, double[] itemPrices, int premiumCount, double subtotal, double discount, double tax, double total) {
     StringBuilder report = new StringBuilder();
     report.append("Order summary for ").append(customer).append("\n");
     report.append("----------------------\n");
