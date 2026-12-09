@@ -1,32 +1,34 @@
-/** Class that describes the dimensions of a Rectangle and can change its size. */
+/**
+ * Represents a rectangle with a width and a height.
+ */
 public class Rectangle {
   private double width;
   private double height;
 
   /**
-   * Creates a Rectangle object with width {@code w} and height {@code h}.
+   * Creates a rectangle with the given dimensions.
    *
-   * @param w the width of the Rectangle
-   * @param h the height of the Rectangle
+   * @param width  the width of the rectangle
+   * @param height the height of the rectangle
    */
-  public Rectangle(double w, double h) {
-    this.width = w;
-    this.height = h;
+  public Rectangle(double width, double height) {
+    this.width = width;
+    this.height = height;
   }
 
   /**
-   * Returns the area of the Rectangle.
+   * Returns the area of this rectangle.
    *
-   * @return {@code width * height}, which is the area of the Rectangle
+   * @return the area
    */
   public double area() {
     return width * height;
   }
 
   /**
-   * Scales the rectangle.
+   * Scales the rectangle by the given factor.
    *
-   * @param factor a decimal value indicating how much the Rectangle should be enlarged or shrank
+   * @param factor the scaling factor
    */
   public void scale(double factor) {
     width = width * factor;
@@ -34,16 +36,12 @@ public class Rectangle {
   }
 
   /**
-   * Returns {@code true} if this Rectangle is larger than Rectangle {@code other}.
+   * Returns whether this rectangle has a larger area than another rectangle.
    *
-   * @param other a Rectangle object
-   * @return {@code true} if this Rectangle is larger than {@code other}, {@code false} otherwise
+   * @param other the rectangle to compare with
+   * @return true if this rectangle's area is greater than other's area
    */
   public boolean isLargerThan(Rectangle other) {
-    if (area() > other.area()) {
-      return true;
-    } else {
-      return false;
-    }
+    return area() > other.area();
   }
 }
